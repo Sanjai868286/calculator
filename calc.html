@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Numerical Methods Calculator</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+        .description {
+            font-size: 1.1rem;
+            max-width: 800px;
+            margin: 0 auto;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+        }
+        
+        .calculator-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        @media (max-width: 900px) {
+            .calculator-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .input-section, .output-section {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .method-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .method-btn {
+            padding: 12px 20px;
+            background: linear-gradient(to bottom, #4a6fc0, #3b5998);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            flex: 1;
+            min-width: 120px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .method-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+        }
+        
+        .method-btn.active {
+            background: linear-gradient(to bottom, #ff7e5f, #ff5a3a);
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            border-color: #4a6fc0;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(74, 111, 192, 0.2);
+        }
+        
+        .calculate-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(to bottom, #ff7e5f, #ff5a3a);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+            box-shadow: 0 5px 15px rgba(255, 126, 95, 0.4);
+        }
+        
+        .calculate-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(255, 126, 95, 0.6);
+        }
+        
+        .output-section {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .result-container {
+            flex: 1;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            overflow-y: auto;
+            max-height: 300px;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .chart-container {
+            flex: 1;
+            background: linear-gradient(to bottom right, #f9f9f9, #eef2f7);
+            border-radius: 10px;
+            padding: 15px;
+            min-height: 300px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .chart-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(to right, #4a6fc0, #ff7e5f);
+            border-radius: 10px 10px 0 0;
+        }
+        
+        .instructions {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            margin-top: 30px;
+        }
+        
+        .instructions h2 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+        
+        .instructions ul {
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: white;
+            font-size: 0.9rem;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+        }
+        
+        .input-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .input-row input {
+            flex: 1;
+        }
+        
+        .remove-btn {
+            background: #ff5a3a;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            width: 40px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .remove-btn:hover {
+            background: #e04a2d;
+            transform: scale(1.05);
+        }
+        
+        .add-btn {
+            padding: 10px;
+            background: linear-gradient(to bottom, #4a6fc0, #3b5998);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .add-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+        }
+        
+        .formula {
+            text-align: center;
+            margin: 15px 0;
+            padding: 10px;
+            background: linear-gradient(to right, #f0f7ff, #e3eeff);
+            border-radius: 8px;
+            font-style: italic;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            border-left: 4px solid #4a6fc0;
+        }
+        
+        .error {
+            color: #e74c3c;
+            font-weight: 600;
+            padding: 10px;
+            background: #ffecec;
+            border-radius: 5px;
+            border-left: 4px solid #e74c3c;
+        }
+        
+        .success {
+            color: #27ae60;
+            font-weight: 600;
+            padding: 10px;
+            background: #effef6;
+            border-radius: 5px;
+            border-left: 4px solid #27ae60;
+        }
+        
+        .tab {
+            display: none;
+        }
+        
+        .tab.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .method-details {
+            margin-top: 10px;
+            padding: 10px;
+            background: #f0f7ff;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            border-left: 3px solid #4a6fc0;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Graph styling enhancements */
+        .chartjs-render-monitor {
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Custom chart legend */
+        .chart-legend {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            font-size: 12px;
+        }
+        
+        .legend-color {
+            width: 15px;
+            height: 15px;
+            border-radius: 3px;
+            margin-right: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Numerical Methods Calculator</h1>
+            <p class="description">A comprehensive tool for interpolation and numerical integration calculations including Lagrange, Newton Forward/Backward, Trapezoidal Rule, and Simpson's Rule</p>
+        </header>
+        
+        <div class="calculator-container">
+            <div class="input-section">
+                <div class="method-selector">
+                    <button class="method-btn active" data-method="lagrange">Lagrange Interpolation</button>
+                    <button class="method-btn" data-method="newton">Newton Interpolation</button>
+                    <button class="method-btn" data-method="trapezoidal">Trapezoidal Rule</button>
+                    <button class="method-btn" data-method="simpson">Simpson's Rule</button>
+                </div>
+                
+                <div id="input-fields">
+                    <!-- Lagrange Interpolation Inputs -->
+                    <div class="method-input tab active" id="lagrange-tab">
+                        <div class="formula">L(x) = Σ [y_i * Π (x - x_j)/(x_i - x_j)]</div>
+                        <div class="method-details">
+                            <p>Enter data points and the x-value to interpolate. Add at least 2 points.</p>
+                        </div>
+                        <div id="point-inputs">
+                            <div class="input-row">
+                                <input type="number" class="x-input" placeholder="x value" value="1">
+                                <input type="number" class="y-input" placeholder="y value" value="1">
+                                <button class="remove-btn"><i class="fas fa-times"></i></button>
+                            </div>
+                            <div class="input-row">
+                                <input type="number" class="x-input" placeholder="x value" value="2">
+                                <input type="number" class="y-input" placeholder="y value" value="4">
+                                <button class="remove-btn"><i class="fas fa-times"></i></button>
+                            </div>
+                            <div class="input-row">
+                                <input type="number" class="x-input" placeholder="x value" value="3">
+                                <input type="number" class="y-input" placeholder="y value" value="9">
+                                <button class="remove-btn"><i class="fas fa-times"></i></button>
+                            </div>
+                        </div>
+                        <button class="add-btn" id="add-point"><i class="fas fa-plus"></i> Add Point</button>
+                        
+                        <div class="input-group">
+                            <label for="lagrange-x">Value to interpolate (x):</label>
+                            <input type="number" id="lagrange-x" placeholder="Enter x value" value="2.5">
+                        </div>
+                    </div>
+                    
+                    <!-- Newton Interpolation Inputs -->
+                    <div class="method-input tab" id="newton-tab">
+                        <div class="formula">P(x) = f[x0] + f[x0,x1](x-x0) + f[x0,x1,x2](x-x0)(x-x1) + ...</div>
+                        <div class="method-details">
+                            <p>Enter equally spaced data points and the x-value to interpolate.</p>
+                        </div>
+                        <div class="input-group">
+                            <label for="newton-points">Data points (x y, one per line):</label>
+                            <textarea id="newton-points" rows="5" placeholder="0 1&#10;1 2&#10;2 5&#10;3 10">0 1
+1 2
+2 5
+3 10</textarea>
+                        </div>
+                        <div class="input-group">
+                            <label for="newton-x">Value to interpolate (x):</label>
+                            <input type="number" id="newton-x" placeholder="Enter x value" value="1.5">
+                        </div>
+                        <div class="input-group">
+                            <label for="newton-type">Interpolation Type:</label>
+                            <select id="newton-type">
+                                <option value="forward">Forward Difference</option>
+                                <option value="backward">Backward Difference</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Trapezoidal Rule Inputs -->
+                    <div class="method-input tab" id="trapezoidal-tab">
+                        <div class="formula">∫f(x)dx ≈ (h/2)[f(x0) + 2Σf(xi) + f(xn)]</div>
+                        <div class="method-details">
+                            <p>Enter the function, integration limits, and number of subintervals.</p>
+                        </div>
+                        <div class="input-group">
+                            <label for="trapezoidal-func">Function f(x):</label>
+                            <input type="text" id="trapezoidal-func" placeholder="e.g., x^2" value="x^2">
+                        </div>
+                        <div class="input-group">
+                            <label for="trapezoidal-lower">Lower limit:</label>
+                            <input type="number" id="trapezoidal-lower" value="0">
+                        </div>
+                        <div class="input-group">
+                            <label for="trapezoidal-upper">Upper limit:</label>
+                            <input type="number" id="trapezoidal-upper" value="2">
+                        </div>
+                        <div class="input-group">
+                            <label for="trapezoidal-intervals">Number of subintervals:</label>
+                            <input type="number" id="trapezoidal-intervals" value="4" min="1">
+                        </div>
+                    </div>
+                    
+                    <!-- Simpson's Rule Inputs -->
+                    <div class="method-input tab" id="simpson-tab">
+                        <div class="formula">∫f(x)dx ≈ (h/3)[f(x0) + 4Σf(xi) + 2Σf(xj) + f(xn)]</div>
+                        <div class="method-details">
+                            <p>Enter the function, integration limits, and number of subintervals (must be even).</p>
+                        </div>
+                        <div class="input-group">
+                            <label for="simpson-func">Function f(x):</label>
+                            <input type="text" id="simpson-func" placeholder="e.g., x^2" value="x^2">
+                        </div>
+                        <div class="input-group">
+                            <label for="simpson-lower">Lower limit:</label>
+                            <input type="number" id="simpson-lower" value="0">
+                        </div>
+                        <div class="input-group">
+                            <label for="simpson-upper">Upper limit:</label>
+                            <input type="number" id="simpson-upper" value="2">
+                        </div>
+                        <div class="input-group">
+                            <label for="simpson-intervals">Number of subintervals (even):</label>
+                            <input type="number" id="simpson-intervals" value="4" min="2" step="2">
+                        </div>
+                    </div>
+                </div>
+                
+                <button class="calculate-btn">Calculate</button>
+            </div>
+            
+            <div class="output-section">
+                <div class="result-container">
+                    <h2>Results</h2>
+                    <div id="results">
+                        <p>Select a method and enter values to see results.</p>
+                    </div>
+                </div>
+                
+                <div class="chart-container">
+                    <canvas id="result-chart"></canvas>
+                    <div class="chart-legend" id="chart-legend"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="instructions">
+            <h2>How to Use This Calculator</h2>
+            <ul>
+                <li><strong>Lagrange Interpolation</strong>: Enter data points and the x-value to interpolate</li>
+                <li><strong>Newton Interpolation</strong>: Enter equally spaced data points and the x-value to interpolate</li>
+                <li><strong>Trapezoidal Rule</strong>: Enter the function, lower limit, upper limit, and number of subintervals</li>
+                <li><strong>Simpson's Rule</strong>: Enter the function, lower limit, upper limit, and number of subintervals (must be even)</li>
+                <li>Click on the method buttons to switch between different numerical methods</li>
+                <li>Press the Calculate button to compute results and visualize them</li>
+            </ul>
+        </div>
+        
+        <div class="footer">
+            <p>Numerical Methods Calculator © 2023 | Capstone Project</p>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const methodButtons = document.querySelectorAll('.method-btn');
+        const tabs = document.querySelectorAll('.tab');
+        const calculateBtn = document.querySelector('.calculate-btn');
+        const resultsDiv = document.getElementById('results');
+        const addPointBtn = document.getElementById('add-point');
+        const pointInputs = document.getElementById('point-inputs');
+        const chartLegend = document.getElementById('chart-legend');
+        
+        // Current method state
+        let currentMethod = 'lagrange';
+        
+        // Initialize chart with enhanced styling
+        const ctx = document.getElementById('result-chart').getContext('2d');
+        Chart.defaults.font.family = "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif";
+        Chart.defaults.color = '#555';
+        Chart.defaults.plugins.tooltip.backgroundColor = 'rgba(0, 0, 0, 0.7)';
+        Chart.defaults.plugins.tooltip.titleFont = { weight: 'bold' };
+        
+        let resultChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: [],
+                datasets: [{
+                    label: 'Function',
+                    data: [],
+                    borderColor: 'rgba(106, 90, 205, 1)',
+                    backgroundColor: 'rgba(106, 90, 205, 0.1)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.3,
+                    pointRadius: 0,
+                    pointHoverRadius: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    title: {
+                        display: true,
+                        text: 'Result Visualization',
+                        font: {
+                            size: 16,
+                            weight: 'bold'
+                        },
+                        color: '#2c3e50'
+                    },
+                    tooltip: {
+                        mode: 'index',
+                        intersect: false,
+                        callbacks: {
+                            label: function(context) {
+                                return ${context.dataset.label}: ${context.parsed.y.toFixed(4)};
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.05)'
+                        },
+                        title: {
+                            display: true,
+                            text: 'x',
+                            font: {
+                                weight: 'bold'
+                            }
+                        }
+                    },
+                    y: {
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.05)'
+                        },
+                        title: {
+                            display: true,
+                            text: 'y',
+                            font: {
+                                weight: 'bold'
+                            }
+                        }
+                    }
+                },
+                elements: {
+                    line: {
+                        tension: 0.3
+                    }
+                },
+                animation: {
+                    duration: 1000,
+                    easing: 'easeOutQuart'
+                }
+            }
+        });
+        
+        // Method selection
+        methodButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                methodButtons.forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+                currentMethod = button.dataset.method;
+                
+                // Show the corresponding tab
+                tabs.forEach(tab => tab.classList.remove('active'));
+                document.getElementById(${currentMethod}-tab).classList.add('active');
+            });
+        });
+        
+        // Add data point for interpolation methods
+        addPointBtn.addEventListener('click', () => {
+            const row = document.createElement('div');
+            row.className = 'input-row';
+            row.innerHTML = `
+                <input type="number" class="x-input" placeholder="x value">
+                <input type="number" class="y-input" placeholder="y value">
+                <button class="remove-btn"><i class="fas fa-times"></i></button>
+            `;
+            row.querySelector('.remove-btn').addEventListener('click', () => {
+                row.remove();
+            });
+            pointInputs.appendChild(row);
+        });
+        
+        // Remove point event listeners
+        document.querySelectorAll('.remove-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.target.closest('.input-row').remove();
+            });
+        });
+        
+        // Calculate button event listener
+        calculateBtn.addEventListener('click', () => {
+            calculate();
+        });
+        
+        // Main calculation function
+        function calculate() {
+            try {
+                switch(currentMethod) {
+                    case 'lagrange':
+                        calculateLagrange();
+                        break;
+                    case 'newton':
+                        calculateNewton();
+                        break;
+                    case 'trapezoidal':
+                        calculateTrapezoidal();
+                        break;
+                    case 'simpson':
+                        calculateSimpson();
+                        break;
+                }
+            } catch (error) {
+                resultsDiv.innerHTML = <p class="error">Error: ${error.message}</p>;
+            }
+        }
+        
+        // Lagrange interpolation calculation
+        function calculateLagrange() {
+            // Get data points
+            const xInputs = document.querySelectorAll('.x-input');
+            const yInputs = document.querySelectorAll('.y-input');
+            
+            if (xInputs.length < 2) {
+                throw new Error('At least 2 data points are required');
+            }
+            
+            const points = [];
+            for (let i = 0; i < xInputs.length; i++) {
+                const x = parseFloat(xInputs[i].value);
+                const y = parseFloat(yInputs[i].value);
+                
+                if (isNaN(x) || isNaN(y)) {
+                    throw new Error('All data points must have valid numbers');
+                }
+                
+                points.push({x, y});
+            }
+            
+            // Get x value to interpolate
+            const x = parseFloat(document.getElementById('lagrange-x').value);
+            if (isNaN(x)) {
+                throw new Error('Enter a valid x value to interpolate');
+            }
+            
+            // Perform Lagrange interpolation
+            let result = 0;
+            for (let i = 0; i < points.length; i++) {
+                let term = points[i].y;
+                for (let j = 0; j < points.length; j++) {
+                    if (i !== j) {
+                        term *= (x - points[j].x) / (points[i].x - points[j].x);
+                    }
+                }
+                result += term;
+            }
+            
+            // Display result
+            resultsDiv.innerHTML = `
+                <p class="success"><strong>Interpolated value at x = ${x}: ${result.toFixed(6)}</strong></p>
+                <p><strong>Data points used:</strong></p>
+                <ul>
+                    ${points.map(p => <li>(${p.x}, ${p.y})</li>).join('')}
+                </ul>
+            `;
+            
+            // Update chart
+            updateChart(points, x, result, 'Lagrange Interpolation');
+        }
+        
+        // Newton interpolation calculation
+        function calculateNewton() {
+            const pointsText = document.getElementById('newton-points').value;
+            const xValue = parseFloat(document.getElementById('newton-x').value);
+            const type = document.getElementById('newton-type').value;
+            
+            if (!pointsText) {
+                throw new Error('Enter data points');
+            }
+            
+            if (isNaN(xValue)) {
+                throw new Error('Enter a valid x value to interpolate');
+            }
+            
+            // Parse points
+            const points = [];
+            const lines = pointsText.split('\n');
+            for (const line of lines) {
+                const [x, y] = line.trim().split(/\s+/);
+                if (x && y) {
+                    points.push({x: parseFloat(x), y: parseFloat(y)});
+                }
+            }
+            
+            if (points.length < 2) {
+                throw new Error('At least 2 data points are required');
+            }
+            
+            // Check if points are equally spaced
+            const h = points[1].x - points[0].x;
+            for (let i = 2; i < points.length; i++) {
+                if (Math.abs((points[i].x - points[i-1].x) - h) > 1e-10) {
+                    throw new Error('Data points must be equally spaced for Newton interpolation');
+                }
+            }
+            
+            // Perform Newton interpolation
+            const n = points.length;
+            const table = [];
+            for (let i = 0; i < n; i++) {
+                table[i] = [points[i].y];
+            }
+            
+            // Create difference table
+            for (let j = 1; j < n; j++) {
+                for (let i = 0; i < n - j; i++) {
+                    table[i][j] = table[i+1][j-1] - table[i][j-1];
+                }
+            }
+            
+            let result;
+            if (type === 'forward') {
+                // Newton forward formula
+                const u = (xValue - points[0].x) / h;
+                result = table[0][0];
+                let term = u;
+                let factorial = 1;
+                
+                for (let i = 1; i < n; i++) {
+                    result += (term * table[0][i]) / factorial;
+                    term *= (u - i);
+                    factorial *= (i + 1);
+                }
+            } else {
+                // Newton backward formula
+                const u = (xValue - points[n-1].x) / h;
+                result = table[n-1][0];
+                let term = u;
+                let factorial = 1;
+                
+                for (let i = 1; i < n; i++) {
+                    result += (term * table[n-1-i][i]) / factorial;
+                    term *= (u + i);
+                    factorial *= (i + 1);
+                }
+            }
+            
+            // Display result
+            resultsDiv.innerHTML = `
+                <p class="success"><strong>Interpolated value at x = ${xValue}: ${result.toFixed(6)}</strong></p>
+                <p><strong>Method:</strong> Newton ${type} difference</p>
+                <p><strong>Data points used:</strong></p>
+                <ul>
+                    ${points.map(p => <li>(${p.x}, ${p.y})</li>).join('')}
+                </ul>
+            `;
+            
+            // Update chart
+            updateChart(points, xValue, result, 'Newton Interpolation');
+        }
+        
+        // Trapezoidal rule calculation
+        function calculateTrapezoidal() {
+            const funcStr = document.getElementById('trapezoidal-func').value;
+            const lower = parseFloat(document.getElementById('trapezoidal-lower').value);
+            const upper = parseFloat(document.getElementById('trapezoidal-upper').value);
+            const intervals = parseInt(document.getElementById('trapezoidal-intervals').value);
+            
+            if (!funcStr) {
+                throw new Error('Enter a function');
+            }
+            
+            if (isNaN(lower) || isNaN(upper)) {
+                throw new Error('Enter valid integration limits');
+            }
+            
+            if (isNaN(intervals) || intervals < 1) {
+                throw new Error('Enter a valid number of subintervals (≥1)');
+            }
+            
+            // Create function from input
+            const func = new Function('x', return ${funcStr.replace(/\\pow\\{([^}]+)\\}/g, 'Math.pow($1)').replace(/\\sqrt\\{([^}]+)\\}/g, 'Math.sqrt($1)')};);
+            
+            // Apply trapezoidal rule
+            const h = (upper - lower) / intervals;
+            let sum = 0.5 * (func(lower) + func(upper));
+            
+            for (let i = 1; i < intervals; i++) {
+                sum += func(lower + i * h);
+            }
+            
+            const result = sum * h;
+            
+            // Display result
+            resultsDiv.innerHTML = `
+                <p class="success"><strong>Integral value: ${result.toFixed(6)}</strong></p>
+                <p><strong>Function:</strong> f(x) = ${funcStr}</p>
+                <p><strong>Limits:</strong> [${lower}, ${upper}]</p>
+                <p><strong>Subintervals:</strong> ${intervals}</p>
+                <p><strong>Step size (h):</strong> ${h.toFixed(4)}</p>
+            `;
+            
+            // Update chart for integration
+            updateIntegrationChart(func, lower, upper, intervals, 'Trapezoidal Rule');
+        }
+        
+        // Simpson's rule calculation
+        function calculateSimpson() {
+            const funcStr = document.getElementById('simpson-func').value;
+            const lower = parseFloat(document.getElementById('simpson-lower').value);
+            const upper = parseFloat(document.getElementById('simpson-upper').value);
+            const intervals = parseInt(document.getElementById('simpson-intervals').value);
+            
+            if (!funcStr) {
+                throw new Error('Enter a function');
+            }
+            
+            if (isNaN(lower) || isNaN(upper)) {
+                throw new Error('Enter valid integration limits');
+            }
+            
+            if (isNaN(intervals) || intervals < 2 || intervals % 2 !== 0) {
+                throw new Error('Enter a valid even number of subintervals (≥2)');
+            }
+            
+            // Create function from input
+            const func = new Function('x', return ${funcStr.replace(/\\pow\\{([^}]+)\\}/g, 'Math.pow($1)').replace(/\\sqrt\\{([^}]+)\\}/g, 'Math.sqrt($1)')};);
+            
+            // Apply Simpson's rule
+            const h = (upper - lower) / intervals;
+            let sum = func(lower) + func(upper);
+            
+            for (let i = 1; i < intervals; i++) {
+                if (i % 2 === 0) {
+                    sum += 2 * func(lower + i * h);
+                } else {
+                    sum += 4 * func(lower + i * h);
+                }
+            }
+            
+            const result = sum * h / 3;
+            
+            // Display result
+            resultsDiv.innerHTML = `
+                <p class="success"><strong>Integral value: ${result.toFixed(6)}</strong></p>
+                <p><strong>Function:</strong> f(x) = ${funcStr}</p>
+                <p><strong>Limits:</strong> [${lower}, ${upper}]</p>
+                <p><strong>Subintervals:</strong> ${intervals}</p>
+                <p><strong>Step size (h):</strong> ${h.toFixed(4)}</p>
+            `;
+            
+            // Update chart for integration
+            updateIntegrationChart(func, lower, upper, intervals, 'Simpson\'s Rule');
+        }
+        
+        // Update chart with interpolation results
+        function updateChart(points, x, y, title) {
+            // Sort points by x
+            points.sort((a, b) => a.x - b.x);
+            
+            // Generate curve data for visualization
+            const curvePoints = [];
+            const minX = Math.min(...points.map(p => p.x), x) - 1;
+            const maxX = Math.max(...points.map(p => p.x), x) + 1;
+            
+            // Create a simple polynomial interpolation for visualization
+            for (let i = minX; i <= maxX; i += (maxX - minX) / 100) {
+                let value = 0;
+                for (let j = 0; j < points.length; j++) {
+                    let term = points[j].y;
+                    for (let k = 0; k < points.length; k++) {
+                        if (j !== k) {
+                            term *= (i - points[k].x) / (points[j].x - points[k].x);
+                        }
+                    }
+                    value += term;
+                }
+                curvePoints.push({x: i, y: value});
+            }
+            
+            // Update chart with enhanced styling
+            resultChart.data.labels = curvePoints.map(p => p.x.toFixed(2));
+            resultChart.data.datasets = [
+                {
+                    label: 'Interpolated function',
+                    data: curvePoints.map(p => p.y),
+                    borderColor: 'rgba(106, 90, 205, 1)',
+                    backgroundColor: 'rgba(106, 90, 205, 0.1)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.3,
+                    pointRadius: 0,
+                    pointHoverRadius: 5
+                },
+                {
+                    label: 'Data points',
+                    data: points.map(p => p.y),
+                    backgroundColor: 'rgba(255, 99, 132, 1)',
+                    borderColor: 'rgba(255, 99, 132, 1)',
+                    borderWidth: 2,
+                    pointRadius: 6,
+                    pointHoverRadius: 8,
+                    fill: false
+                },
+                {
+                    label: 'Interpolated point',
+                    data: [{x: x, y: y}],
+                    backgroundColor: 'rgba(255, 206, 86, 1)',
+                    borderColor: 'rgba(255, 206, 86, 1)',
+                    borderWidth: 3,
+                    pointRadius: 8,
+                    pointHoverRadius: 10,
+                    fill: false
+                }
+            ];
+            resultChart.options.plugins.title.text = title;
+            resultChart.update();
+            
+            // Update custom legend
+            updateLegend([
+                { label: 'Interpolated function', color: 'rgba(106, 90, 205, 1)' },
+                { label: 'Data points', color: 'rgba(255, 99, 132, 1)' },
+                { label: 'Interpolated point', color: 'rgba(255, 206, 86, 1)' }
+            ]);
+        }
+        
+        // Update chart with integration results
+        function updateIntegrationChart(func, lower, upper, intervals, title) {
+            const step = (upper - lower) / 100;
+            const curvePoints = [];
+            
+            for (let x = lower; x <= upper; x += step) {
+                curvePoints.push({x: x, y: func(x)});
+            }
+            
+            // Update chart with enhanced styling
+            resultChart.data.labels = curvePoints.map(p => p.x.toFixed(2));
+            resultChart.data.datasets = [
+                {
+                    label: 'Function',
+                    data: curvePoints.map(p => p.y),
+                    borderColor: 'rgba(106, 90, 205, 1)',
+                    backgroundColor: 'rgba(106, 90, 205, 0.3)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.3,
+                    pointRadius: 0
+                }
+            ];
+            resultChart.options.plugins.title.text = title;
+            resultChart.update();
+            
+            // Update custom legend
+            updateLegend([
+                { label: 'Function', color: 'rgba(106, 90, 205, 1)' },
+                { label: 'Integration Area', color: 'rgba(106, 90, 205, 0.3)' }
+            ]);
+        }
+        
+        // Update custom legend
+        function updateLegend(items) {
+            chartLegend.innerHTML = '';
+            items.forEach(item => {
+                const legendItem = document.createElement('div');
+                legendItem.className = 'legend-item';
+                legendItem.innerHTML = `
+                    <span class="legend-color" style="background-color: ${item.color}"></span>
+                    <span>${item.label}</span>
+                `;
+                chartLegend.appendChild(legendItem);
+            });
+        }
+        
+        // Initialize the calculator with sample data
+        calculate();
+    </script>
+</body>
+</html>
